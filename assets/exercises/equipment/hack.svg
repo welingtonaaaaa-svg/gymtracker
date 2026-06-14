@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <linearGradient id="bg-hack" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1a1f2e"/>
+      <stop offset="100%" stop-color="#0a0d14"/>
+    </linearGradient>
+    <radialGradient id="spot-hack" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#2a3142" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#0a0d14" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metal-hack" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#9ba3b5"/>
+      <stop offset="50%" stop-color="#6b7385"/>
+      <stop offset="100%" stop-color="#3a4050"/>
+    </linearGradient>
+    <linearGradient id="metal-h-hack" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3a4050"/>
+      <stop offset="50%" stop-color="#9ba3b5"/>
+      <stop offset="100%" stop-color="#3a4050"/>
+    </linearGradient>
+    <linearGradient id="pad-hack" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3d4660"/>
+      <stop offset="100%" stop-color="#2a3142"/>
+    </linearGradient>
+    <radialGradient id="plate-hack" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#3a4050"/>
+      <stop offset="100%" stop-color="#15181f"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg-hack)"/>
+  <rect width="800" height="600" fill="url(#spot-hack)"/>
+  <g opacity="0.06" stroke="#5dffd1" stroke-width="1">
+    <line x1="0" y1="100" x2="800" y2="100"/>
+    <line x1="0" y1="200" x2="800" y2="200"/>
+    <line x1="0" y1="300" x2="800" y2="300"/>
+    <line x1="0" y1="400" x2="800" y2="400"/>
+    <line x1="0" y1="500" x2="800" y2="500"/>
+    <line x1="100" y1="0" x2="100" y2="600"/>
+    <line x1="200" y1="0" x2="200" y2="600"/>
+    <line x1="300" y1="0" x2="300" y2="600"/>
+    <line x1="400" y1="0" x2="400" y2="600"/>
+    <line x1="500" y1="0" x2="500" y2="600"/>
+    <line x1="600" y1="0" x2="600" y2="600"/>
+    <line x1="700" y1="0" x2="700" y2="600"/>
+  </g>
+
+<ellipse cx="400" cy="490" rx="260" ry="14" fill="#000" opacity="0.55"/>
+
+<rect x="180" y="420" width="440" height="50" rx="4" fill="url(#metal-hack)"/>
+<rect x="180" y="420" width="440" height="6" fill="#c8d0e0" opacity="0.3"/>
+<rect x="180" y="466" width="440" height="4" fill="#0a0d14"/>
+<rect x="190" y="470" width="50" height="20" rx="2" fill="#0a0d14"/>
+<rect x="560" y="470" width="50" height="20" rx="2" fill="#0a0d14"/>
+<rect x="200" y="120" width="32" height="300" fill="url(#metal-hack)"/>
+<rect x="200" y="120" width="6" height="300" fill="#c8d0e0" opacity="0.3"/>
+<rect x="568" y="120" width="32" height="300" fill="url(#metal-hack)"/>
+<rect x="568" y="120" width="6" height="300" fill="#c8d0e0" opacity="0.3"/>
+<rect x="200" y="100" width="400" height="20" rx="2" fill="url(#metal-hack)"/>
+<rect x="200" y="100" width="400" height="3" fill="#5dffd1" opacity="0.3"/>
+<rect x="280" y="160" width="240" height="100" rx="10" fill="url(#pad-hack)"/>
+<rect x="280" y="160" width="240" height="6" fill="#5dffd1" opacity="0.3"/>
+<rect x="320" y="120" width="160" height="40" rx="8" fill="url(#pad-hack)"/>
+<rect x="320" y="120" width="160" height="5" fill="#5dffd1" opacity="0.3"/>
+<rect x="232" y="280" width="6" height="100" fill="url(#metal-hack)"/>
+<rect x="562" y="280" width="6" height="100" fill="url(#metal-hack)"/>
+
+<ellipse cx="220" cy="300" rx="26" ry="24" fill="url(#plate-hack)" stroke="#0a0d14" stroke-width="1.5"/>
+<ellipse cx="220" cy="312" rx="25" ry="23" fill="url(#plate-hack)" stroke="#0a0d14" stroke-width="1.5"/>
+<ellipse cx="220" cy="324" rx="24" ry="22" fill="url(#plate-hack)" stroke="#0a0d14" stroke-width="1.5"/>
+<ellipse cx="220" cy="336" rx="23" ry="21" fill="url(#plate-hack)" stroke="#0a0d14" stroke-width="1.5"/>
+<ellipse cx="220" cy="348" rx="22" ry="20" fill="url(#plate-hack)" stroke="#0a0d14" stroke-width="1.5"/>
+<ellipse cx="220" cy="360" rx="21" ry="19" fill="url(#plate-hack)" stroke="#0a0d14" stroke-width="1.5"/>
+<ellipse cx="580" cy="300" rx="26" ry="24" fill="url(#plate-hack)" stroke="#0a0d14" stroke-width="1.5"/>
+<ellipse cx="580" cy="312" rx="25" ry="23" fill="url(#plate-hack)" stroke="#0a0d14" stroke-width="1.5"/>
+<ellipse cx="580" cy="324" rx="24" ry="22" fill="url(#plate-hack)" stroke="#0a0d14" stroke-width="1.5"/>
+<ellipse cx="580" cy="336" rx="23" ry="21" fill="url(#plate-hack)" stroke="#0a0d14" stroke-width="1.5"/>
+<ellipse cx="580" cy="348" rx="22" ry="20" fill="url(#plate-hack)" stroke="#0a0d14" stroke-width="1.5"/>
+<ellipse cx="580" cy="360" rx="21" ry="19" fill="url(#plate-hack)" stroke="#0a0d14" stroke-width="1.5"/>
+  <g transform="translate(40, 560)">
+    <rect x="0" y="-22" width="240" height="32" rx="16" fill="#5dffd1" fill-opacity="0.12" stroke="#5dffd1" stroke-opacity="0.4" stroke-width="1"/>
+    <circle cx="20" cy="-6" r="5" fill="#5dffd1"/>
+    <text x="38" y="0" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#5dffd1" letter-spacing="1.5">HACK SQUAT</text>
+  </g>
+</svg>

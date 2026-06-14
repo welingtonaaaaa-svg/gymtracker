@@ -1,0 +1,21 @@
+# GymTracker - Git Ignore
+
+# Arquivos temporarios
+*.pyc
+__pycache__/
+*.spec
+build/
+dist/
+*.exe
+_qr_temp.html
+cert.pem
+key.pem
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
