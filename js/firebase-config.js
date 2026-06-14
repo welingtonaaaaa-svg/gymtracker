@@ -1,19 +1,16 @@
 /**
- * FIREBASE CONFIG
- * ------------------------------------
+ * FIREBASE CONFIG - GymTracker
  * Configuração do Firebase para autenticação e Firestore.
- * 
- * IMPORTANTE: Substitua os valores abaixo pela configuração
- * do seu projeto Firebase (Console > Project Settings > Your apps).
  */
 
 const FIREBASE_CONFIG = {
-  apiKey: "SUA_API_KEY_AQUI",
-  authDomain: "SEU-PROJETO.firebaseapp.com",
-  projectId: "SEU-PROJETO",
-  storageBucket: "SEU-PROJETO.appspot.com",
-  messagingSenderId: "SEU_SENDER_ID",
-  appId: "SEU_APP_ID"
+  apiKey: "AIzaSyD2OIbm2jMV954b6B78KCYaa9fMlR7aHdw",
+  authDomain: "gymtracker-8d155.firebaseapp.com",
+  projectId: "gymtracker-8d155",
+  storageBucket: "gymtracker-8d155.firebasestorage.app",
+  messagingSenderId: "491572993054",
+  appId: "1:491572993054:web:83946e61f869bec52b620f",
+  measurementId: "G-WV6HGYSBCG"
 };
 
 // Inicializa o Firebase
