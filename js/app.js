@@ -45,14 +45,20 @@
   // =============== INICIALIZAÇÃO ===============
   document.addEventListener('DOMContentLoaded', init);
 
-  function init() {
+  async function init() {
+    // Inicializa Firebase
+    await STORAGE.init();
+
+    // Verifica se está logado
+    if (!STORAGE.isLoggedIn()) {
+      showScreen('auth');
+      return;
+    }
+
     // Carrega estado persistido
     state.profile = STORAGE.getProfile();
     state.division = STORAGE.getDivision();
     state.equipment = STORAGE.getEquipment();
-
-    // Registra Service Worker (PWA)
-    registerServiceWorker();
 
     // Configura navegação inferior
     setupNavigation();
@@ -71,36 +77,10 @@
     handleRoute();
   }
 
-  // =============== SERVICE WORKER ===============
-  function registerServiceWorker() {
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('service-worker.js')
-        .then(() => {
-          console.log('[App] Service Worker registrado.');
-          // Pré-cacheia imagens em background para funcionar offline
-          precacheImages();
-        })
-        .catch((err) => console.warn('[App] Falha ao registrar SW:', err));
-    }
-  }
-
-  function precacheImages() {
-    if (!navigator.serviceWorker.controller) return;
-    // Lista de imagens para pré-cachear
-    const images = [];
-    // Imagens de equipamentos
-    const eq = ['barra','barras','bola','corda','crossover','halteres','maquina','polia','smith','banco','leg','pulldown','remador','supino'];
-    eq.forEach(e => images.push(`assets/exercises/equipment/${e}.jpg`));
-    // Imagens de exercícios (pega do DOM quando disponível)
-    document.querySelectorAll('.exercise-img, .swap-img, img[src*="assets/exercises"]').forEach(img => {
-      if (img.src && !images.some(i => img.src.includes(i))) {
-        images.push(img.src.replace(location.origin + '/', ''));
-      }
-    });
-    // Usa MessageChannel para pré-cachear em background
-    if (images.length > 0) {
-      navigator.serviceWorker.controller.postMessage({ type: 'PRECACHE_URLS', urls: images });
-    }
+  function showScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const screen = document.getElementById(`screen-${screenId}`);
+    if (screen) screen.classList.add('active');
   }
 
   // =============== ROTEAMENTO ===============
@@ -1027,6 +1007,11 @@
     document.getElementById('perfil-objetivo').value = state.profile.objetivo;
     document.getElementById('perfil-dias').value = state.profile.diasSemana;
     document.getElementById('perfil-peso').value = state.profile.peso;
+    // Email do usuário
+    const emailEl = document.getElementById('perfil-email');
+    if (emailEl && auth && auth.currentUser) {
+      emailEl.textContent = auth.currentUser.email;
+    }
     // Peso log -> gráfico
     const log = STORAGE.getWeightLog();
     if (log.length > 0) {
@@ -1290,6 +1275,93 @@
     document.getElementById('modal-equip').style.display = 'none';
   }
 
+  // =============== AUTENTICAÇÃO ===============
+  function showLogin() {
+    document.getElementById('auth-login').style.display = 'block';
+    document.getElementById('auth-register').style.display = 'none';
+  }
+
+  function showRegister() {
+    document.getElementById('auth-login').style.display = 'none';
+    document.getElementById('auth-register').style.display = 'block';
+  }
+
+  async function login() {
+    const email = document.getElementById('auth-email').value.trim();
+    const password = document.getElementById('auth-password').value;
+
+    if (!email || !password) {
+      showToast('Preencha e-mail e senha');
+      return;
+    }
+
+    try {
+      await STORAGE.login(email, password);
+      showToast('Login realizado!');
+      init();
+    } catch (e) {
+      showToast('Erro: ' + getAuthErrorMessage(e.code));
+    }
+  }
+
+  async function register() {
+    const nome = document.getElementById('auth-nome').value.trim();
+    const email = document.getElementById('auth-email-reg').value.trim();
+    const password = document.getElementById('auth-password-reg').value;
+
+    if (!nome || !email || !password) {
+      showToast('Preencha todos os campos');
+      return;
+    }
+
+    if (password.length < 6) {
+      showToast('Senha deve ter no mínimo 6 caracteres');
+      return;
+    }
+
+    try {
+      await STORAGE.register(email, password, nome);
+      showToast('Conta criada! Verifique seu e-mail.');
+      showLogin();
+    } catch (e) {
+      showToast('Erro: ' + getAuthErrorMessage(e.code));
+    }
+  }
+
+  async function forgotPassword() {
+    const email = document.getElementById('auth-email').value.trim();
+    if (!email) {
+      showToast('Digite seu e-mail primeiro');
+      return;
+    }
+    try {
+      await STORAGE.resetPassword(email);
+      showToast('E-mail de redefinição enviado!');
+    } catch (e) {
+      showToast('Erro: ' + getAuthErrorMessage(e.code));
+    }
+  }
+
+  async function logout() {
+    if (confirm('Tem certeza que deseja sair?')) {
+      await STORAGE.logout();
+      location.reload();
+    }
+  }
+
+  function getAuthErrorMessage(code) {
+    const messages = {
+      'auth/user-not-found': 'Usuário não encontrado',
+      'auth/wrong-password': 'Senha incorreta',
+      'auth/email-already-in-use': 'E-mail já cadastrado',
+      'auth/invalid-email': 'E-mail inválido',
+      'auth/weak-password': 'Senha muito fraca',
+      'auth/too-many-requests': 'Muitas tentativas. Tente novamente mais tarde.',
+      'auth/invalid-credential': 'Credenciais inválidas'
+    };
+    return messages[code] || 'Erro desconhecido';
+  }
+
   // =============== EXPORTAÇÃO PÚBLICA ===============
   // (algumas funções precisam ser chamadas via onclick)
   window.GymApp = {
@@ -1314,7 +1386,13 @@
     closeSwapModal,
     markEquipmentUnavailable,
     confirmEquipmentUnavailable,
-    closeEquipModal
+    closeEquipModal,
+    login,
+    register,
+    logout,
+    showLogin,
+    showRegister,
+    forgotPassword
   };
 
 })();

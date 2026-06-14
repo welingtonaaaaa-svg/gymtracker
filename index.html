@@ -21,6 +21,11 @@
   <!-- CSS -->
   <link rel="stylesheet" href="css/style.css">
 
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
   <!-- Chart.js (CDN com fallback) -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
@@ -30,9 +35,76 @@
   <div class="app">
 
     <!-- ================================================== -->
+    <!-- LOGIN / CADASTRO                                    -->
+    <!-- ================================================== -->
+    <div class="screen active" id="screen-auth">
+      <div class="app-header">
+        <div class="logo">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 9V15H7V9H3Z" fill="currentColor"/>
+            <path d="M17 9V15H21V9H17Z" fill="currentColor"/>
+            <path d="M7 11H17V13H7V11Z" fill="currentColor"/>
+            <path d="M9 7V17H11V7H9Z" fill="currentColor"/>
+            <path d="M13 7V17H15V7H13Z" fill="currentColor"/>
+          </svg>
+          GymTracker
+        </div>
+      </div>
+
+      <div class="onboarding-content">
+        <!-- Tela de Login -->
+        <div class="onboarding-step active" id="auth-login">
+          <h1>Bem-vindo de volta!</h1>
+          <p>Entre para acessar seus treinos</p>
+          <div class="field">
+            <label>E-mail</label>
+            <input type="email" id="auth-email" placeholder="seu@email.com" autocomplete="email">
+          </div>
+          <div class="field">
+            <label>Senha</label>
+            <input type="password" id="auth-password" placeholder="Sua senha" autocomplete="current-password">
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary btn-block" onclick="window.GymApp.login()">Entrar</button>
+            <button class="btn btn-block" onclick="window.GymApp.showRegister()">Criar conta</button>
+            <button class="btn btn-block btn-link" onclick="window.GymApp.forgotPassword()">Esqueci a senha</button>
+          </div>
+        </div>
+
+        <!-- Tela de Cadastro -->
+        <div class="onboarding-step" id="auth-register">
+          <h1>Criar conta</h1>
+          <p>Cadastre-se para salvar seus treinos</p>
+          <div class="field">
+            <label>Nome</label>
+            <input type="text" id="auth-nome" placeholder="Seu nome" autocomplete="name">
+          </div>
+          <div class="field">
+            <label>E-mail</label>
+            <input type="email" id="auth-email-reg" placeholder="seu@email.com" autocomplete="email">
+          </div>
+          <div class="field">
+            <label>Senha</label>
+            <input type="password" id="auth-password-reg" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary btn-block" onclick="window.GymApp.register()">Cadastrar</button>
+            <button class="btn btn-block" onclick="window.GymApp.showLogin()">Já tenho conta</button>
+          </div>
+        </div>
+
+        <!-- Loading -->
+        <div class="onboarding-step" id="auth-loading" style="display:none;">
+          <h1>Carregando...</h1>
+          <div class="loading-spinner"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================== -->
     <!-- ONBOARDING - Configuração inicial                  -->
     <!-- ================================================== -->
-    <div class="screen active" id="screen-onboarding">
+    <div class="screen" id="screen-onboarding">
       <div class="app-header">
         <div class="logo">
           <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -377,6 +449,7 @@
       <div class="profile-card">
         <div class="profile-avatar" id="perfil-avatar">U</div>
         <h2 id="perfil-nome">—</h2>
+        <p id="perfil-email" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 4px;">—</p>
         <p>Membro desde <span id="perfil-desde">—</span></p>
         <div class="profile-info-row">
           <div class="profile-info-item">
@@ -461,6 +534,8 @@
       </div>
 
       <button class="btn btn-danger btn-block mt-2" onclick="window.GymApp.resetAll()">🗑️ Apagar todos os dados</button>
+
+      <button class="btn btn-block mt-2" onclick="window.GymApp.logout()" style="color: var(--text-muted);">🚪 Sair da conta</button>
 
       <p class="muted text-center mt-2" style="font-size: 0.75rem;">
         v1.0.0 • Feito com 💪
@@ -601,8 +676,9 @@
   </div>
 
   <!-- ============= SCRIPTS ============= -->
+  <script src="js/firebase-config.js"></script>
+  <script src="js/storage-firebase.js"></script>
   <script src="js/exercises.js"></script>
-  <script src="js/storage.js"></script>
   <script src="js/charts.js"></script>
   <script src="js/app.js"></script>
 </body>
