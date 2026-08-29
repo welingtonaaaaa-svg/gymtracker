@@ -12,198 +12,223 @@
 
   <title>GymTracker - Personal Trainer Digital</title>
 
-  <!-- PWA Manifest & Icons -->
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 
-  <!-- CSS -->
   <link rel="stylesheet" href="css/style.css">
 
-  <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-
-  <!-- Chart.js (CDN com fallback) -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-
-  <!-- Ícones via SVG inline (não precisa de arquivos) -->
 </head>
 <body>
   <div class="app">
 
     <!-- ================================================== -->
+    <!-- BANNER: nova versão disponível                      -->
+    <!-- ================================================== -->
+    <div class="update-banner" id="update-banner" style="display:none">
+      <span>Nova versão disponível</span>
+      <button class="btn btn-primary btn-sm" onclick="window.GymApp.aplicarAtualizacao()">Atualizar</button>
+    </div>
+
+    <!-- ================================================== -->
     <!-- LOGIN / CADASTRO                                    -->
     <!-- ================================================== -->
     <div class="screen active" id="screen-auth">
+      <div id="auth-loading" class="auth-loading">
+        <div class="spinner" role="status" aria-label="Carregando"></div>
+      </div>
+
       <div class="app-header">
         <div class="logo">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M3 9V15H7V9H3Z" fill="currentColor"/>
             <path d="M17 9V15H21V9H17Z" fill="currentColor"/>
             <path d="M7 11H17V13H7V11Z" fill="currentColor"/>
-            <path d="M9 7V17H11V7H9Z" fill="currentColor"/>
-            <path d="M13 7V17H15V7H13Z" fill="currentColor"/>
           </svg>
           GymTracker
         </div>
       </div>
 
-      <div class="onboarding-content">
-        <!-- Tela de Login -->
-        <div class="onboarding-step active" id="auth-login">
-          <h1>Bem-vindo de volta!</h1>
-          <p>Entre para acessar seus treinos</p>
-          <div class="field">
-            <label>E-mail</label>
-            <input type="email" id="auth-email" placeholder="seu@email.com" autocomplete="email">
-          </div>
-          <div class="field">
-            <label>Senha</label>
-            <input type="password" id="auth-password" placeholder="Sua senha" autocomplete="current-password">
-          </div>
-          <div class="actions">
-            <button class="btn btn-primary btn-block" onclick="window.GymApp.login()">Entrar</button>
-            <button class="btn btn-block" onclick="window.GymApp.showRegister()">Criar conta</button>
-            <button class="btn btn-block btn-link" onclick="window.GymApp.forgotPassword()">Esqueci a senha</button>
-          </div>
-        </div>
+      <div class="auth-hero">
+        <h1>Seu personal trainer digital</h1>
+        <p class="muted">Treinos montados para você, progressão automática e todo o histórico salvo na nuvem.</p>
+      </div>
 
-        <!-- Tela de Cadastro -->
-        <div class="onboarding-step" id="auth-register">
-          <h1>Criar conta</h1>
-          <p>Cadastre-se para salvar seus treinos</p>
-          <div class="field">
-            <label>Nome</label>
-            <input type="text" id="auth-nome" placeholder="Seu nome" autocomplete="name">
-          </div>
-          <div class="field">
-            <label>E-mail</label>
-            <input type="email" id="auth-email-reg" placeholder="seu@email.com" autocomplete="email">
-          </div>
-          <div class="field">
-            <label>Senha</label>
-            <input type="password" id="auth-password-reg" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
-          </div>
-          <div class="actions">
-            <button class="btn btn-primary btn-block" onclick="window.GymApp.register()">Cadastrar</button>
-            <button class="btn btn-block" onclick="window.GymApp.showLogin()">Já tenho conta</button>
-          </div>
+      <div class="card" id="auth-login">
+        <h3>Entrar</h3>
+        <div class="field">
+          <label for="auth-email">E-mail</label>
+          <input type="email" id="auth-email" autocomplete="email" inputmode="email" placeholder="voce@email.com">
         </div>
+        <div class="field">
+          <label for="auth-password">Senha</label>
+          <input type="password" id="auth-password" autocomplete="current-password" placeholder="••••••">
+        </div>
+        <button class="btn btn-primary btn-block" id="btn-login" onclick="window.GymApp.login()">Entrar</button>
+        <button class="btn btn-block" onclick="window.GymApp.mostrarCadastro()">Criar conta</button>
+        <button class="btn btn-block btn-link" onclick="window.GymApp.esqueciSenha()">Esqueci a senha</button>
+      </div>
 
-        <!-- Loading -->
-        <div class="onboarding-step" id="auth-loading" style="display:none;">
-          <h1>Carregando...</h1>
-          <div class="loading-spinner"></div>
+      <div class="card" id="auth-register" style="display:none">
+        <h3>Criar conta</h3>
+        <div class="field">
+          <label for="auth-nome">Nome</label>
+          <input type="text" id="auth-nome" autocomplete="name" placeholder="Seu nome">
         </div>
+        <div class="field">
+          <label for="auth-email-reg">E-mail</label>
+          <input type="email" id="auth-email-reg" autocomplete="email" inputmode="email" placeholder="voce@email.com">
+        </div>
+        <div class="field">
+          <label for="auth-password-reg">Senha</label>
+          <input type="password" id="auth-password-reg" autocomplete="new-password" placeholder="mínimo 6 caracteres">
+        </div>
+        <button class="btn btn-primary btn-block" id="btn-registrar" onclick="window.GymApp.registrar()">Cadastrar</button>
+        <button class="btn btn-block" onclick="window.GymApp.mostrarLogin()">Já tenho conta</button>
       </div>
     </div>
 
     <!-- ================================================== -->
-    <!-- ONBOARDING - Configuração inicial                  -->
+    <!-- ONBOARDING                                          -->
     <!-- ================================================== -->
     <div class="screen" id="screen-onboarding">
-      <div class="app-header">
-        <div class="logo">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M3 9V15H7V9H3Z" fill="currentColor"/>
-            <path d="M17 9V15H21V9H17Z" fill="currentColor"/>
-            <path d="M7 11H17V13H7V11Z" fill="currentColor"/>
-            <path d="M9 7V17H11V7H9Z" fill="currentColor"/>
-            <path d="M13 7V17H15V7H13Z" fill="currentColor"/>
-          </svg>
-          GymTracker
+      <div class="onb-progresso-bar"><div id="onb-progresso"></div></div>
+
+      <!-- Passo 0: nome -->
+      <div class="onboarding-step active" id="onb-0">
+        <div class="onb-header">
+          <span class="eyebrow">Passo 1 de 7</span>
+          <h2>Como podemos te chamar?</h2>
+        </div>
+        <div class="field">
+          <label for="onb-nome">Seu nome</label>
+          <input type="text" id="onb-nome" data-field="nome" autocomplete="given-name" placeholder="Ex: Welington">
+        </div>
+        <div class="onb-actions">
+          <button class="btn btn-primary btn-block" onclick="window.GymApp.onboardingNext(0)">Continuar</button>
         </div>
       </div>
 
-      <div class="onboarding-content">
-        <!-- STEP 0: Nome -->
-        <div class="onboarding-step active" id="onb-0">
-          <h1>Vamos começar! 💪</h1>
-          <p>Qual é o seu nome?</p>
-          <div class="field">
-            <label>Seu nome</label>
-            <input type="text" data-field="nome" placeholder="Ex: João Silva" autocomplete="name">
-          </div>
-          <div class="actions">
-            <button class="btn btn-primary btn-block" onclick="window.GymApp.onboardingNext(0)">Continuar</button>
+      <!-- Passo 1: dados -->
+      <div class="onboarding-step" id="onb-1">
+        <div class="onb-header">
+          <span class="eyebrow">Passo 2 de 7</span>
+          <h2>Seus dados</h2>
+          <p class="muted">Usamos para estimar cargas e acompanhar sua evolução.</p>
+        </div>
+        <div class="field">
+          <label for="onb-idade">Idade</label>
+          <input type="number" id="onb-idade" data-field="idade" inputmode="numeric" min="12" max="100" placeholder="30">
+        </div>
+        <div class="field">
+          <label for="onb-altura">Altura (cm)</label>
+          <input type="number" id="onb-altura" data-field="altura" inputmode="numeric" min="100" max="250" placeholder="175">
+        </div>
+        <div class="field">
+          <label for="onb-peso">Peso atual (kg)</label>
+          <input type="number" id="onb-peso" data-field="peso" inputmode="decimal" step="0.1" min="30" max="300" placeholder="75">
+        </div>
+        <div class="field">
+          <label>Sexo</label>
+          <div class="option-row">
+            <button type="button" class="option-btn" data-onb-field="sexo" data-onb-option="Masculino">Masculino</button>
+            <button type="button" class="option-btn" data-onb-field="sexo" data-onb-option="Feminino">Feminino</button>
+            <button type="button" class="option-btn" data-onb-field="sexo" data-onb-option="Outro">Outro</button>
           </div>
         </div>
-
-        <!-- STEP 1: Dados físicos -->
-        <div class="onboarding-step" id="onb-1">
-          <h1>Seus dados</h1>
-          <p>Vamos personalizar suas recomendações.</p>
-          <div class="field">
-            <label>Idade</label>
-            <input type="number" data-field="idade" placeholder="25" min="10" max="100" inputmode="numeric">
-          </div>
-          <div class="field">
-            <label>Sexo</label>
-            <div class="options-grid" data-onb-field="sexo">
-              <button class="option-btn" data-onb-field="sexo" data-onb-option="Masculino">Masculino</button>
-              <button class="option-btn" data-onb-field="sexo" data-onb-option="Feminino">Feminino</button>
-            </div>
-          </div>
-          <div class="field">
-            <label>Altura (cm)</label>
-            <input type="number" data-field="altura" placeholder="175" min="100" max="250" inputmode="numeric">
-          </div>
-          <div class="field">
-            <label>Peso atual (kg)</label>
-            <input type="number" data-field="peso" placeholder="70" min="20" max="300" step="0.1" inputmode="decimal">
-          </div>
-          <div class="actions">
-            <button class="btn btn-secondary" onclick="window.GymApp.onboardingPrev(1)">Voltar</button>
-            <button class="btn btn-primary" onclick="window.GymApp.onboardingNext(1)">Continuar</button>
-          </div>
+        <div class="onb-actions">
+          <button class="btn btn-secondary" onclick="window.GymApp.onboardingPrev(1)">Voltar</button>
+          <button class="btn btn-primary" onclick="window.GymApp.onboardingNext(1)">Continuar</button>
         </div>
+      </div>
 
-        <!-- STEP 2: Objetivo -->
-        <div class="onboarding-step" id="onb-2">
-          <h1>Qual é o seu objetivo?</h1>
-          <p>Vamos adaptar os treinos para você.</p>
-          <div class="options-grid" data-onb-field="objetivo">
-            <button class="option-btn" data-onb-field="objetivo" data-onb-option="Hipertrofia">💪 Hipertrofia</button>
-            <button class="option-btn" data-onb-field="objetivo" data-onb-option="Emagrecimento">🔥 Emagrecimento</button>
-            <button class="option-btn" data-onb-field="objetivo" data-onb-option="Recomposição corporal">⚖️ Recomposição</button>
-            <button class="option-btn" data-onb-field="objetivo" data-onb-option="Força">🏋️ Força</button>
-            <button class="option-btn" data-onb-field="objetivo" data-onb-option="Resistência">🏃 Resistência</button>
-          </div>
-          <div class="actions">
-            <button class="btn btn-secondary" onclick="window.GymApp.onboardingPrev(2)">Voltar</button>
-            <button class="btn btn-primary" onclick="window.GymApp.onboardingNext(2)">Continuar</button>
-          </div>
+      <!-- Passo 2: objetivo -->
+      <div class="onboarding-step" id="onb-2">
+        <div class="onb-header">
+          <span class="eyebrow">Passo 3 de 7</span>
+          <h2>Qual seu objetivo?</h2>
         </div>
-
-        <!-- STEP 3: Dias por semana -->
-        <div class="onboarding-step" id="onb-3">
-          <h1>Quantos dias por semana?</h1>
-          <p>Vamos montar uma divisão ideal para sua rotina.</p>
-          <div class="options-grid" data-onb-field="diasSemana">
-            <button class="option-btn" data-onb-field="diasSemana" data-onb-option="2">2 dias</button>
-            <button class="option-btn" data-onb-field="diasSemana" data-onb-option="3">3 dias</button>
-            <button class="option-btn" data-onb-field="diasSemana" data-onb-option="4">4 dias</button>
-            <button class="option-btn" data-onb-field="diasSemana" data-onb-option="5">5 dias</button>
-            <button class="option-btn" data-onb-field="diasSemana" data-onb-option="6">6 dias</button>
-          </div>
-          <div class="actions">
-            <button class="btn btn-secondary" onclick="window.GymApp.onboardingPrev(3)">Voltar</button>
-            <button class="btn btn-primary" onclick="window.GymApp.generateDivision()">Gerar divisão</button>
-          </div>
+        <div class="option-grid">
+          <button type="button" class="option-card" data-onb-field="objetivo" data-onb-option="Hipertrofia">
+            <span class="option-emoji">💪</span><strong>Hipertrofia</strong><span class="muted">Ganhar massa muscular</span>
+          </button>
+          <button type="button" class="option-card" data-onb-field="objetivo" data-onb-option="Emagrecimento">
+            <span class="option-emoji">🔥</span><strong>Emagrecimento</strong><span class="muted">Reduzir gordura</span>
+          </button>
+          <button type="button" class="option-card" data-onb-field="objetivo" data-onb-option="Recomposição corporal">
+            <span class="option-emoji">⚖️</span><strong>Recomposição</strong><span class="muted">Trocar gordura por músculo</span>
+          </button>
+          <button type="button" class="option-card" data-onb-field="objetivo" data-onb-option="Força">
+            <span class="option-emoji">🏋️</span><strong>Força</strong><span class="muted">Levantar mais peso</span>
+          </button>
+          <button type="button" class="option-card" data-onb-field="objetivo" data-onb-option="Resistência">
+            <span class="option-emoji">🏃</span><strong>Resistência</strong><span class="muted">Fôlego e condicionamento</span>
+          </button>
         </div>
+        <div class="onb-actions">
+          <button class="btn btn-secondary" onclick="window.GymApp.onboardingPrev(2)">Voltar</button>
+          <button class="btn btn-primary" onclick="window.GymApp.onboardingNext(2)">Continuar</button>
+        </div>
+      </div>
 
-        <!-- STEP 4: Editor de divisão -->
-        <div class="onboarding-step" id="onb-4">
-          <h1>Sua divisão de treinos</h1>
-          <p>Você pode editar os nomes dos dias. Os grupos musculares já estão otimizados.</p>
-          <div id="division-editor"></div>
-          <div class="actions">
-            <button class="btn btn-secondary" onclick="window.GymApp.onboardingPrev(4)">Voltar</button>
-            <button class="btn btn-primary" onclick="window.GymApp.finishOnboarding()">Começar a treinar! 🚀</button>
-          </div>
+      <!-- Passo 3: dias -->
+      <div class="onboarding-step" id="onb-3">
+        <div class="onb-header">
+          <span class="eyebrow">Passo 4 de 7</span>
+          <h2>Quantos dias por semana?</h2>
+          <p class="muted">Seja realista: consistência vale mais que volume.</p>
+        </div>
+        <div class="option-row wrap">
+          <button type="button" class="option-btn big" data-onb-field="diasSemana" data-onb-option="2">2</button>
+          <button type="button" class="option-btn big" data-onb-field="diasSemana" data-onb-option="3">3</button>
+          <button type="button" class="option-btn big" data-onb-field="diasSemana" data-onb-option="4">4</button>
+          <button type="button" class="option-btn big" data-onb-field="diasSemana" data-onb-option="5">5</button>
+          <button type="button" class="option-btn big" data-onb-field="diasSemana" data-onb-option="6">6</button>
+        </div>
+        <div class="onb-actions">
+          <button class="btn btn-secondary" onclick="window.GymApp.onboardingPrev(3)">Voltar</button>
+          <button class="btn btn-primary" onclick="window.GymApp.generateDivision()">Gerar divisão</button>
+        </div>
+      </div>
+
+      <!-- Passo 4: divisão -->
+      <div class="onboarding-step" id="onb-4">
+        <div class="onb-header">
+          <span class="eyebrow">Passo 5 de 7</span>
+          <h2>Sua divisão</h2>
+          <p class="muted">Pode renomear os dias como preferir.</p>
+        </div>
+        <div id="division-editor"></div>
+        <div class="onb-actions">
+          <button class="btn btn-secondary" onclick="window.GymApp.onboardingPrev(4)">Voltar</button>
+          <button class="btn btn-primary" onclick="window.GymApp.onboardingNext(4)">Continuar</button>
+        </div>
+      </div>
+
+      <!-- Passo 5: equipamentos (antes acontecia dentro da academia) -->
+      <div class="onboarding-step" id="onb-5">
+        <div class="onb-header">
+          <span class="eyebrow">Passo 6 de 7</span>
+          <h2>Sua academia</h2>
+          <p class="muted">Responda agora, com calma, e o app já monta os treinos com o que existe por lá.</p>
+        </div>
+        <div id="onb-eq-question"></div>
+      </div>
+
+      <!-- Passo 6: resumo -->
+      <div class="onboarding-step" id="onb-6">
+        <div class="onb-header">
+          <span class="eyebrow">Tudo pronto</span>
+          <h2>Bora treinar 🚀</h2>
+        </div>
+        <div class="card" id="onb-resumo"></div>
+        <div class="onb-actions">
+          <button class="btn btn-primary btn-block btn-lg" onclick="window.GymApp.finishOnboarding()">Começar a treinar!</button>
         </div>
       </div>
     </div>
@@ -214,14 +239,17 @@
     <div class="screen" id="screen-hoje">
       <div class="app-header">
         <div class="logo">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M3 9V15H7V9H3Z" fill="currentColor"/>
             <path d="M17 9V15H21V9H17Z" fill="currentColor"/>
             <path d="M7 11H17V13H7V11Z" fill="currentColor"/>
           </svg>
           GymTracker
         </div>
+        <span class="sync-badge" id="sync-badge"></span>
       </div>
+
+      <div class="retomar-banner" id="retomar-banner" style="display:none"></div>
 
       <div class="greeting" id="hoje-saudacao">Olá!</div>
       <p class="muted" id="hoje-data"></p>
@@ -229,8 +257,9 @@
       <div class="streak-banner">
         <div class="flame">🔥</div>
         <div class="info">
-          <h3><span id="hoje-streak">0</span> dias de sequência</h3>
-          <p>Continue treinando para manter o ritmo!</p>
+          <h3><span id="hoje-streak">0</span> <span id="hoje-streak-label">semanas na meta</span></h3>
+          <p id="hoje-semana-atual">0 de 0 treinos nesta semana</p>
+          <div class="streak-bar"><div id="hoje-semana-barra"></div></div>
         </div>
       </div>
 
@@ -247,12 +276,14 @@
             <div class="today-stat-label">Tempo est.</div>
           </div>
           <div class="today-stat">
-            <div class="today-stat-value">💪</div>
+            <div class="today-stat-value small" id="hoje-foco">—</div>
             <div class="today-stat-label">Foco</div>
           </div>
         </div>
         <button class="btn btn-primary btn-block btn-lg" id="btn-iniciar-treino">Iniciar treino</button>
       </div>
+
+      <div class="card alerta" id="hoje-estagnacao" style="display:none"></div>
 
       <div class="card">
         <h3>📅 Último treino</h3>
@@ -261,29 +292,45 @@
     </div>
 
     <!-- ================================================== -->
-    <!-- TREINOS (lista de divisões)                         -->
+    <!-- TREINOS                                             -->
     <!-- ================================================== -->
     <div class="screen" id="screen-treinos">
-      <div class="app-header">
-        <div class="logo">🏋️ Treinos</div>
-      </div>
-      <p class="muted mb-2">Toque em "Iniciar" no treino desejado.</p>
+      <div class="app-header"><div class="logo">🏋️ Meus treinos</div></div>
+      <p class="muted mb-2">Toque em "Iniciar" no treino que você vai fazer hoje.</p>
       <div id="treinos-list"></div>
+    </div>
+
+    <!-- ================================================== -->
+    <!-- EXERCÍCIOS (biblioteca com busca)                   -->
+    <!-- ================================================== -->
+    <div class="screen" id="screen-exercicios">
+      <div class="app-header"><div class="logo">🔍 Exercícios</div></div>
+
+      <div class="busca-barra">
+        <input type="search" id="busca-texto" placeholder="Buscar por nome, grupo ou aparelho..."
+               aria-label="Buscar exercícios" autocomplete="off">
+      </div>
+      <div class="busca-filtros">
+        <select id="busca-grupo" aria-label="Filtrar por grupo muscular"></select>
+        <select id="busca-equipamento" aria-label="Filtrar por equipamento"></select>
+      </div>
+      <p class="muted small" id="busca-contagem"></p>
+      <div id="busca-resultados" class="busca-lista"></div>
     </div>
 
     <!-- ================================================== -->
     <!-- TREINO EM ANDAMENTO                                 -->
     <!-- ================================================== -->
     <div class="screen" id="screen-treino-em-andamento">
-      <div class="app-header">
-        <div class="logo">⚡ Treinando</div>
+      <div class="app-header workout-header-bar">
+        <button class="btn-icon" onclick="window.GymApp.abrirListaExercicios()" aria-label="Lista de exercícios">☰</button>
+        <div class="workout-elapsed-badge">⏱️ <span id="workout-elapsed-time">00:00</span></div>
+        <button class="btn-icon" onclick="window.GymApp.descartarTreinoConfirm()" aria-label="Descartar treino">✕</button>
       </div>
 
       <div class="workout-progress">
         <div class="workout-progress-label" id="ex-progresso">0 de 0 exercícios</div>
-        <div class="workout-progress-bar">
-          <div class="workout-progress-bar-fill" id="ex-progresso-bar"></div>
-        </div>
+        <div class="workout-progress-bar"><div class="workout-progress-bar-fill" id="ex-progresso-bar"></div></div>
       </div>
 
       <div class="exercise-header">
@@ -292,85 +339,55 @@
         <div class="substitution" id="ex-substituicao"></div>
       </div>
 
-      <div class="exercise-image">
-        <img id="ex-imagem" src="" alt="Exercício">
+      <div class="exercise-image"><img id="ex-imagem" src="" alt=""></div>
+
+      <div class="exercise-suggestion" id="ex-sugestao" style="display:none"></div>
+
+      <div class="series-header-row">
+        <h3 class="section-title">Séries</h3>
+        <span class="muted" style="font-size:.8rem">Marque ✓ ao concluir</span>
+      </div>
+
+      <div class="series-container" id="series-container"></div>
+
+      <div class="series-dynamic-controls">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="window.GymApp.adicionarSerie()">+ Série</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="window.GymApp.removerSerie()">− Série</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-aquecimento" onclick="window.GymApp.adicionarAquecimento()">🔥 Aquecimento</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-anilhas" onclick="window.GymApp.abrirAnilhas()">🔩 Anilhas</button>
       </div>
 
       <div class="exercise-info">
         <h3>📋 Como executar</h3>
         <p id="ex-descricao">—</p>
-        <h3 style="color: var(--danger);">⚠️ Erros comuns</h3>
+        <h3 style="color:var(--danger)">⚠️ Erros comuns</h3>
         <p class="err" id="ex-erros">—</p>
-        <h3 style="color: var(--success);">💡 Dicas</h3>
+        <h3 style="color:var(--success)">💡 Dicas</h3>
         <p class="tip" id="ex-dicas">—</p>
         <p class="muted mt-1">Equipamento: <strong id="ex-equipamento">—</strong> • Descanso: <strong id="ex-descanso">60s</strong></p>
       </div>
 
-      <details class="exercise-info" open>
-        <summary style="cursor: pointer; color: var(--primary); font-weight: 600;">🎥 Vídeo demonstrativo</summary>
-        <div class="exercise-video" style="margin-top: 12px;">
-          <iframe id="ex-video" src="" allowfullscreen></iframe>
+      <details class="exercise-info" id="ex-video-details">
+        <summary>🎥 Vídeo demonstrativo</summary>
+        <div class="exercise-video" style="margin-top:12px">
+          <iframe id="ex-video" src="" allowfullscreen loading="lazy" title="Vídeo demonstrativo"></iframe>
         </div>
       </details>
 
-      <div class="exercise-suggestion" id="ex-sugestao" style="display:none;"></div>
-
-      <h3 class="section-title">Séries</h3>
-      <div class="series-container" id="series-container"></div>
-
       <div class="exercise-actions-row">
-        <button class="btn btn-ghost btn-sm" onclick="window.GymApp.swapExercise()">🔄 Trocar exercício</button>
-        <button class="btn btn-ghost btn-sm" onclick="window.GymApp.markEquipmentUnavailable()">🚫 Não tenho esse aparelho</button>
+        <button class="btn btn-ghost btn-sm" onclick="window.GymApp.trocarExercicio()">🔄 Trocar</button>
+        <button class="btn btn-ghost btn-sm" onclick="window.GymApp.marcarEquipamentoIndisponivel()">🚫 Sem o aparelho</button>
+        <button class="btn btn-ghost btn-sm" onclick="window.GymApp.pularExercicio()">↷ Pular</button>
       </div>
 
       <div class="workout-controls">
-        <button class="btn btn-secondary" id="btn-ex-anterior" onclick="window.GymApp.prevExercise()">← Anterior</button>
-        <button class="btn btn-primary" onclick="window.GymApp.nextExercise()">Próximo →</button>
+        <button class="btn btn-secondary" id="btn-ex-anterior" onclick="window.GymApp.exercicioAnterior()">← Anterior</button>
+        <button class="btn btn-primary" id="btn-ex-proximo" onclick="window.GymApp.proximoExercicio()">Próximo →</button>
       </div>
-    </div>
 
-    <!-- ================================================== -->
-    <!-- MODAL: Trocar exercício                             -->
-    <!-- ================================================== -->
-    <div class="modal-overlay" id="modal-swap" style="display:none;">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2>Trocar exercício</h2>
-          <button class="modal-close" onclick="window.GymApp.closeSwapModal()">✕</button>
-        </div>
-        <p class="muted mb-2">Escolha um exercício alternativo para <strong id="swap-grupo">—</strong></p>
-        <div id="swap-list"></div>
-      </div>
-    </div>
-
-    <!-- ================================================== -->
-    <!-- MODAL: Equipamento indisponível                     -->
-    <!-- ================================================== -->
-    <div class="modal-overlay" id="modal-equip" style="display:none;">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2>Equipamento indisponível</h2>
-          <button class="modal-close" onclick="window.GymApp.closeEquipModal()">✕</button>
-        </div>
-        <p class="muted mb-2">Marcar <strong id="equip-nome">—</strong> como indispenível na sua academia?</p>
-        <p class="muted mb-2">Exercícios com esse equipamento serão substituídos por alternativas.</p>
-        <div id="equip-alternatives"></div>
-        <div class="modal-actions">
-          <button class="btn btn-secondary" onclick="window.GymApp.closeEquipModal()">Cancelar</button>
-          <button class="btn btn-primary" onclick="window.GymApp.confirmEquipmentUnavailable()">Confirmar</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ================================================== -->
-    <!-- EQUIPAMENTOS ONBOARDING (pergunta durante treino)   -->
-    <!-- ================================================== -->
-    <div class="screen" id="screen-equipamentos-onboarding">
-      <div class="app-header">
-        <div class="logo">🔧 Equipamentos</div>
-      </div>
-      <p class="muted">Vamos identificar os equipamentos da sua academia.</p>
-      <div id="eq-question"></div>
+      <button class="btn btn-ghost btn-block mt-2" onclick="window.GymApp.encerrarAqui()">
+        Encerrar treino aqui e salvar o que fiz
+      </button>
     </div>
 
     <!-- ================================================== -->
@@ -379,11 +396,10 @@
     <div class="screen" id="screen-historico">
       <div class="app-header">
         <div class="logo">📊 Histórico</div>
+        <a class="btn btn-ghost btn-sm" href="#estatisticas">Estatísticas →</a>
       </div>
-
       <h3 class="section-title">Treinos realizados</h3>
       <div id="historico-list"></div>
-
       <h3 class="section-title">Evolução por exercício</h3>
       <div id="exercise-history-list"></div>
     </div>
@@ -392,49 +408,35 @@
     <!-- ESTATÍSTICAS                                        -->
     <!-- ================================================== -->
     <div class="screen" id="screen-estatisticas">
-      <div class="app-header">
-        <div class="logo">📈 Estatísticas</div>
-      </div>
+      <div class="app-header"><div class="logo">📈 Estatísticas</div></div>
 
       <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-value" id="stat-treinos">0</div>
-          <div class="stat-label">Treinos</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value" id="stat-tempo">0h</div>
-          <div class="stat-label">Tempo total</div>
-        </div>
-        <div class="stat-card full">
-          <div class="stat-value" id="stat-volume">0 kg</div>
-          <div class="stat-label">Volume total movimentado</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value" id="stat-grupo-top">—</div>
-          <div class="stat-label">Grupo + treinado</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value" id="stat-ex-top">—</div>
-          <div class="stat-label">Exercício + feito</div>
-        </div>
+        <div class="stat-card"><div class="stat-value" id="stat-treinos">0</div><div class="stat-label">Treinos</div></div>
+        <div class="stat-card"><div class="stat-value" id="stat-tempo">0h</div><div class="stat-label">Tempo total</div></div>
+        <div class="stat-card full"><div class="stat-value" id="stat-volume">0 kg</div><div class="stat-label">Volume total movimentado</div></div>
+        <div class="stat-card"><div class="stat-value small" id="stat-grupo-top">—</div><div class="stat-label">Grupo + treinado</div></div>
+        <div class="stat-card"><div class="stat-value small" id="stat-ex-top">—</div><div class="stat-label">Exercício + feito</div></div>
         <div class="stat-card full">
           <div class="stat-value" id="stat-carga-max">0 kg</div>
-          <div class="stat-label">Carga máxima registrada</div>
+          <div class="stat-label">Carga máxima <span id="stat-carga-max-ex"></span></div>
         </div>
+      </div>
+
+      <div class="chart-card">
+        <h3>Volume semanal por músculo</h3>
+        <p class="muted small">Séries efetivas nesta semana. A faixa recomendada é de 10 a 20 séries por grupo.</p>
+        <div class="chart-wrapper tall"><canvas id="chart-volume-semanal"></canvas></div>
+        <p class="muted center" id="chart-volume-semanal-vazio" style="display:none">Nenhum treino nesta semana ainda.</p>
       </div>
 
       <div class="chart-card">
         <h3>Treinos por mês</h3>
-        <div class="chart-wrapper">
-          <canvas id="chart-mensal"></canvas>
-        </div>
+        <div class="chart-wrapper"><canvas id="chart-mensal"></canvas></div>
       </div>
 
       <div class="chart-card">
         <h3>Distribuição por grupo muscular</h3>
-        <div class="chart-wrapper">
-          <canvas id="chart-grupos"></canvas>
-        </div>
+        <div class="chart-wrapper"><canvas id="chart-grupos"></canvas></div>
       </div>
     </div>
 
@@ -442,27 +444,20 @@
     <!-- PERFIL                                              -->
     <!-- ================================================== -->
     <div class="screen" id="screen-perfil">
-      <div class="app-header">
-        <div class="logo">👤 Perfil</div>
-      </div>
+      <div class="app-header"><div class="logo">👤 Perfil</div></div>
 
       <div class="profile-card">
         <div class="profile-avatar" id="perfil-avatar">U</div>
         <h2 id="perfil-nome">—</h2>
-        <p id="perfil-email" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 4px;">—</p>
-        <p>Membro desde <span id="perfil-desde">—</span></p>
+        <p class="perfil-email" id="perfil-email">—</p>
+        <p class="muted">Membro desde <span id="perfil-desde">—</span></p>
         <div class="profile-info-row">
+          <div class="profile-info-item"><div class="value" id="perfil-idade">—</div><div class="label">Anos</div></div>
+          <div class="profile-info-item"><div class="value" id="perfil-altura">—</div><div class="label">Altura</div></div>
+          <div class="profile-info-item"><div class="value" id="perfil-sexo">—</div><div class="label">Sexo</div></div>
           <div class="profile-info-item">
-            <div class="value" id="perfil-idade">—</div>
-            <div class="label">Anos</div>
-          </div>
-          <div class="profile-info-item">
-            <div class="value" id="perfil-altura">—</div>
-            <div class="label">Altura</div>
-          </div>
-          <div class="profile-info-item">
-            <div class="value" id="perfil-sexo">—</div>
-            <div class="label">Sexo</div>
+            <div class="value" id="perfil-imc">—</div>
+            <div class="label">IMC <span id="perfil-imc-faixa"></span></div>
           </div>
         </div>
       </div>
@@ -470,7 +465,7 @@
       <div class="card">
         <h3>⚙️ Configurações</h3>
         <div class="field">
-          <label>Objetivo</label>
+          <label for="perfil-objetivo">Objetivo</label>
           <select id="perfil-objetivo">
             <option>Hipertrofia</option>
             <option>Emagrecimento</option>
@@ -480,7 +475,7 @@
           </select>
         </div>
         <div class="field">
-          <label>Dias de treino por semana</label>
+          <label for="perfil-dias">Dias de treino por semana</label>
           <select id="perfil-dias">
             <option value="2">2 dias</option>
             <option value="3">3 dias</option>
@@ -490,97 +485,130 @@
           </select>
         </div>
         <div class="field">
-          <label>Peso atual (kg)</label>
-          <input type="number" id="perfil-peso" step="0.1">
+          <label for="perfil-peso">Peso atual (kg)</label>
+          <input type="number" id="perfil-peso" step="0.1" inputmode="decimal">
         </div>
-        <div style="display: flex; gap: 8px;">
-          <button class="btn btn-primary btn-block" onclick="window.GymApp.saveProfile()">Salvar alterações</button>
-          <button class="btn btn-secondary" onclick="window.GymApp.addWeightFromUI()">+ Peso</button>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-block" onclick="window.GymApp.salvarPerfil()">Salvar alterações</button>
+          <button class="btn btn-secondary" onclick="window.GymApp.abrirModalPeso()">+ Peso</button>
         </div>
       </div>
 
-      <div class="chart-card" id="peso-chart-card" style="display:none;">
+      <div class="card">
+        <h3>🔔 Durante o treino</h3>
+        <label class="switch-row">
+          <span>Manter a tela acesa</span>
+          <input type="checkbox" id="pref-tela-acesa"
+                 onchange="window.GymApp.alternarPreferencia('manterTelaAcesa', this.checked)">
+        </label>
+        <label class="switch-row">
+          <span>Som no fim do descanso</span>
+          <input type="checkbox" id="pref-som"
+                 onchange="window.GymApp.alternarPreferencia('restTimerSound', this.checked)">
+        </label>
+        <label class="switch-row">
+          <span>Vibrar no fim do descanso</span>
+          <input type="checkbox" id="pref-vibrar"
+                 onchange="window.GymApp.alternarPreferencia('restTimerVibrate', this.checked)">
+        </label>
+        <button class="btn btn-ghost btn-block btn-sm mt-1" onclick="window.GymApp.pedirPermissaoNotificacao()">
+          Permitir avisos com a tela apagada
+        </button>
+      </div>
+
+      <div class="chart-card" id="peso-chart-card" style="display:none">
         <h3>📈 Evolução do peso corporal</h3>
-        <div class="chart-wrapper">
-          <canvas id="chart-peso"></canvas>
-        </div>
+        <div class="chart-wrapper"><canvas id="chart-peso"></canvas></div>
       </div>
 
       <div class="menu-list">
+        <a class="menu-item" href="#estatisticas">
+          <div class="icon">📈</div>
+          <div class="info"><h4>Estatísticas</h4><p>Volume, recordes e distribuição</p></div>
+          <div class="arrow">›</div>
+        </a>
         <a class="menu-item" href="#calendario">
           <div class="icon">📅</div>
-          <div class="info">
-            <h4>Calendário</h4>
-            <p>Veja dias treinados e sequência</p>
-          </div>
+          <div class="info"><h4>Calendário</h4><p>Dias treinados e sequência</p></div>
+          <div class="arrow">›</div>
+        </a>
+        <a class="menu-item" href="#medidas">
+          <div class="icon">📏</div>
+          <div class="info"><h4>Medidas corporais</h4><p>Braço, cintura, coxa e mais</p></div>
           <div class="arrow">›</div>
         </a>
         <a class="menu-item" href="#equipamentos">
           <div class="icon">🔧</div>
-          <div class="info">
-            <h4>Equipamentos da academia</h4>
-            <p>Edite os equipamentos disponíveis</p>
-          </div>
+          <div class="info"><h4>Equipamentos da academia</h4><p>Edite o que está disponível</p></div>
           <div class="arrow">›</div>
         </a>
         <a class="menu-item" href="#backup">
           <div class="icon">💾</div>
-          <div class="info">
-            <h4>Backup</h4>
-            <p>Exporte ou importe seus dados</p>
-          </div>
+          <div class="info"><h4>Backup</h4><p>Exporte ou importe seus dados</p></div>
           <div class="arrow">›</div>
         </a>
       </div>
 
-      <button class="btn btn-danger btn-block mt-2" onclick="window.GymApp.resetAll()">🗑️ Apagar todos os dados</button>
+      <button class="btn btn-block mt-2" onclick="window.GymApp.logout()" style="color:var(--text-muted)">🚪 Sair da conta</button>
+      <button class="btn btn-danger btn-block mt-1" onclick="window.GymApp.apagarTudo()">🗑️ Apagar todos os dados</button>
 
-      <button class="btn btn-block mt-2" onclick="window.GymApp.logout()" style="color: var(--text-muted);">🚪 Sair da conta</button>
-
-      <p class="muted text-center mt-2" style="font-size: 0.75rem;">
-        v1.0.0 • Feito com 💪
-      </p>
+      <p class="muted text-center mt-2" style="font-size:.75rem">v2.1.0 • Feito com 💪</p>
     </div>
 
     <!-- ================================================== -->
     <!-- CALENDÁRIO                                          -->
     <!-- ================================================== -->
     <div class="screen" id="screen-calendario">
-      <div class="app-header">
-        <div class="logo">📅 Calendário</div>
-      </div>
+      <div class="app-header"><div class="logo">📅 Calendário</div></div>
+
       <div class="cal-summary">
-        <div class="cal-stat">
-          <div class="cal-stat-value" id="cal-treinos-mes">0</div>
-          <div class="cal-stat-label">Treinos no mês</div>
-        </div>
-        <div class="cal-stat">
-          <div class="cal-stat-value" id="cal-streak">0</div>
-          <div class="cal-stat-label">Sequência atual</div>
-        </div>
-        <div class="cal-stat">
-          <div class="cal-stat-value" id="cal-best">0</div>
-          <div class="cal-stat-label">Melhor sequência</div>
-        </div>
+        <div class="cal-stat"><div class="cal-stat-value" id="cal-treinos-mes">0</div><div class="cal-stat-label">Treinos no mês</div></div>
+        <div class="cal-stat"><div class="cal-stat-value" id="cal-streak">0</div><div class="cal-stat-label">Semanas na meta</div></div>
+        <div class="cal-stat"><div class="cal-stat-value" id="cal-best">0</div><div class="cal-stat-label">Melhor sequência</div></div>
       </div>
+
       <div class="calendar">
-        <h3 id="cal-mes-titulo">—</h3>
+        <div class="cal-nav">
+          <button type="button" class="btn-icon" onclick="window.GymApp.mudarMes(-1)" aria-label="Mês anterior">‹</button>
+          <h3 id="cal-mes-titulo">—</h3>
+          <button type="button" class="btn-icon" onclick="window.GymApp.mudarMes(1)" aria-label="Próximo mês">›</button>
+        </div>
         <div class="cal-weekdays">
-          <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span>
-          <span>Qui</span><span>Sex</span><span>Sáb</span>
+          <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
         </div>
         <div class="cal-grid" id="cal-grid"></div>
+        <button type="button" class="btn btn-ghost btn-sm btn-block mt-1" onclick="window.GymApp.mesAtual()">Voltar para o mês atual</button>
       </div>
     </div>
 
     <!-- ================================================== -->
-    <!-- EQUIPAMENTOS (edição)                               -->
+    <!-- MEDIDAS                                             -->
+    <!-- ================================================== -->
+    <div class="screen" id="screen-medidas">
+      <div class="app-header"><div class="logo">📏 Medidas</div></div>
+      <p class="muted mb-2">O peso da balança sozinho engana. Meça a cada 2 semanas, sempre no mesmo horário e sem contrair.</p>
+
+      <div class="card">
+        <h3>Registrar medidas de hoje</h3>
+        <div id="medidas-form" class="medidas-grid"></div>
+        <button class="btn btn-primary btn-block mt-1" onclick="window.GymApp.salvarMedidas()">Salvar medidas</button>
+      </div>
+
+      <div class="chart-card" id="medidas-chart-card" style="display:none">
+        <h3>Evolução</h3>
+        <div class="chart-wrapper"><canvas id="chart-medidas"></canvas></div>
+      </div>
+
+      <h3 class="section-title">Histórico</h3>
+      <div id="medidas-historico"></div>
+    </div>
+
+    <!-- ================================================== -->
+    <!-- EQUIPAMENTOS                                        -->
     <!-- ================================================== -->
     <div class="screen" id="screen-equipamentos">
-      <div class="app-header">
-        <div class="logo">🔧 Equipamentos</div>
-      </div>
-      <p class="muted mb-2">Edite a disponibilidade de equipamentos. O app vai sugerir substituições automaticamente.</p>
+      <div class="app-header"><div class="logo">🔧 Equipamentos</div></div>
+      <p class="muted mb-2">O app substitui automaticamente os exercícios dos aparelhos que você marcar como indisponíveis.</p>
       <div id="equipamentos-edit-list"></div>
     </div>
 
@@ -588,33 +616,133 @@
     <!-- BACKUP                                              -->
     <!-- ================================================== -->
     <div class="screen" id="screen-backup">
-      <div class="app-header">
-        <div class="logo">💾 Backup</div>
-      </div>
+      <div class="app-header"><div class="logo">💾 Backup</div></div>
+
       <div class="card">
-        <h3>📤 Exportar dados</h3>
-        <p class="muted mb-2">Baixe um arquivo JSON com todos os seus dados: perfil, histórico, divisão, equipamentos.</p>
-        <button class="btn btn-primary btn-block" onclick="window.GymApp.exportData()">Exportar backup</button>
+        <h3>☁️ Seus dados</h3>
+        <div id="backup-info"></div>
       </div>
+
       <div class="card">
-        <h3>📥 Importar backup</h3>
-        <p class="muted mb-2">Restaure seus dados a partir de um arquivo JSON exportado anteriormente.</p>
-        <button class="btn btn-secondary btn-block" onclick="window.GymApp.importData()">Importar backup</button>
+        <h3>📤 Exportar</h3>
+        <p class="muted mb-2">Baixe um arquivo JSON com perfil, histórico, divisão, medidas e equipamentos.</p>
+        <button class="btn btn-primary btn-block" onclick="window.GymApp.exportarDados()">Exportar backup</button>
       </div>
+
       <div class="card">
-        <h3>☁️ Sincronização em nuvem</h3>
-        <p class="muted">Em breve: sincronize entre dispositivos com sua conta Google.</p>
-        <button class="btn btn-ghost btn-block" disabled>Em breve</button>
+        <h3>📥 Importar</h3>
+        <p class="muted mb-2">Restaure a partir de um arquivo exportado. Isso substitui os dados atuais.</p>
+        <button class="btn btn-secondary btn-block" onclick="window.GymApp.importarDados()">Importar backup</button>
+      </div>
+    </div>
+
+    <!-- ================================================== -->
+    <!-- MODAIS                                              -->
+    <!-- ================================================== -->
+
+    <div class="modal" id="modal-swap" aria-hidden="true" role="dialog" aria-label="Trocar exercício">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Trocar exercício</h3>
+          <button class="modal-close" onclick="window.GymApp.fecharModal('modal-swap')" aria-label="Fechar">✕</button>
+        </div>
+        <p class="muted" id="swap-grupo">—</p>
+        <div id="swap-list" class="swap-list"></div>
+      </div>
+    </div>
+
+    <div class="modal" id="modal-equip" aria-hidden="true" role="dialog" aria-label="Aparelho indisponível">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Sem <span id="equip-nome">o aparelho</span>?</h3>
+          <button class="modal-close" onclick="window.GymApp.fecharModal('modal-equip')" aria-label="Fechar">✕</button>
+        </div>
+        <div id="equip-alternatives"></div>
+        <button class="btn btn-ghost btn-block mt-2" onclick="window.GymApp.apenasMarcarIndisponivel()">
+          Só marcar como indisponível e continuar
+        </button>
+      </div>
+    </div>
+
+    <div class="modal" id="modal-lista" aria-hidden="true" role="dialog" aria-label="Exercícios do treino">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Exercícios do treino</h3>
+          <button class="modal-close" onclick="window.GymApp.fecharModal('modal-lista')" aria-label="Fechar">✕</button>
+        </div>
+        <p class="muted">Aparelho ocupado? Toque em outro e volte depois.</p>
+        <div id="lista-exercicios" class="lista-exercicios"></div>
+      </div>
+    </div>
+
+    <div class="modal" id="modal-anilhas" aria-hidden="true" role="dialog" aria-label="Calculadora de anilhas">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>🔩 Anilhas</h3>
+          <button class="modal-close" onclick="window.GymApp.fecharModal('modal-anilhas')" aria-label="Fechar">✕</button>
+        </div>
+        <div class="anilhas-inputs">
+          <div class="field">
+            <label for="anilhas-peso">Peso total (kg)</label>
+            <input type="number" id="anilhas-peso" step="0.5" inputmode="decimal"
+                   oninput="window.GymApp.calcularAnilhasUI()">
+          </div>
+          <div class="field">
+            <label for="anilhas-barra">Barra</label>
+            <select id="anilhas-barra">
+              <option value="20">Olímpica 20kg</option>
+              <option value="15">Olímpica 15kg</option>
+              <option value="10">Barra leve 10kg</option>
+              <option value="7">Barra W 7kg</option>
+              <option value="0">Sem barra</option>
+            </select>
+          </div>
+        </div>
+        <div id="anilhas-resultado"></div>
+      </div>
+    </div>
+
+    <div class="modal" id="modal-peso" aria-hidden="true" role="dialog" aria-label="Registrar peso">
+      <div class="modal-content compact">
+        <div class="modal-header">
+          <h3>Registrar peso</h3>
+          <button class="modal-close" onclick="window.GymApp.fecharModal('modal-peso')" aria-label="Fechar">✕</button>
+        </div>
+        <div class="field">
+          <label for="peso-input">Peso atual (kg)</label>
+          <input type="number" id="peso-input" step="0.1" min="30" max="300" inputmode="decimal">
+        </div>
+        <button class="btn btn-primary btn-block" onclick="window.GymApp.salvarPeso()">Salvar</button>
+      </div>
+    </div>
+
+    <div class="modal" id="modal-detalhe" aria-hidden="true" role="dialog" aria-label="Detalhes do exercício">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Exercício</h3>
+          <button class="modal-close" onclick="window.GymApp.fecharModal('modal-detalhe')" aria-label="Fechar">✕</button>
+        </div>
+        <div id="detalhe-corpo"></div>
+      </div>
+    </div>
+
+    <div class="modal" id="modal-resumo" aria-hidden="true" role="dialog" aria-label="Resumo do treino">
+      <div class="modal-content">
+        <div id="resumo-corpo"></div>
+        <div class="btn-row mt-2">
+          <button class="btn btn-secondary btn-block" onclick="window.GymApp.compartilharResumo()">📤 Compartilhar</button>
+          <button class="btn btn-primary btn-block" onclick="window.GymApp.fecharResumo()">Concluir</button>
+        </div>
       </div>
     </div>
 
     <!-- ================================================== -->
     <!-- NAVEGAÇÃO INFERIOR                                  -->
     <!-- ================================================== -->
-    <nav class="bottom-nav">
+    <nav class="bottom-nav" aria-label="Navegação principal">
       <a class="nav-item" data-target="hoje" href="#hoje">
         <div class="nav-icon">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
             <path d="M12 7V12L15 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
           </svg>
@@ -623,7 +751,7 @@
       </a>
       <a class="nav-item" data-target="treinos" href="#treinos">
         <div class="nav-icon">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M3 9V15H7V9H3Z" fill="currentColor"/>
             <path d="M17 9V15H21V9H17Z" fill="currentColor"/>
             <path d="M7 11H17V13H7V11Z" fill="currentColor"/>
@@ -631,28 +759,27 @@
         </div>
         <span>Treinos</span>
       </a>
+      <a class="nav-item" data-target="exercicios" href="#exercicios">
+        <div class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+            <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span>Exercícios</span>
+      </a>
       <a class="nav-item" data-target="historico" href="#historico">
         <div class="nav-icon">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M3 3V21H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             <path d="M7 14L11 10L14 13L20 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
         <span>Histórico</span>
       </a>
-      <a class="nav-item" data-target="estatisticas" href="#estatisticas">
-        <div class="nav-icon">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="4" y="13" width="3" height="8" fill="currentColor"/>
-            <rect x="10" y="9" width="3" height="12" fill="currentColor"/>
-            <rect x="16" y="5" width="3" height="16" fill="currentColor"/>
-          </svg>
-        </div>
-        <span>Stats</span>
-      </a>
       <a class="nav-item" data-target="perfil" href="#perfil">
         <div class="nav-icon">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/>
             <path d="M4 21C4 16 8 14 12 14C16 14 20 16 20 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
           </svg>
@@ -661,25 +788,50 @@
       </a>
     </nav>
 
-    <!-- ================================================== -->
-    <!-- TOAST NOTIFICATIONS                                 -->
-    <!-- ================================================== -->
-    <div id="toast"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
 
     <!-- ================================================== -->
-    <!-- REST TIMER                                          -->
+    <!-- TIMER DE DESCANSO                                   -->
     <!-- ================================================== -->
-    <div class="rest-timer" id="rest-timer">
-      <span class="rest-timer-text" id="rest-timer-text">0:00</span>
-      <button onclick="window.GymApp.skipRest()">Pular</button>
+    <div class="rest-timer" id="rest-timer" style="display:none" role="timer" aria-live="off">
+      <div class="rest-ring" id="rest-ring">
+        <span class="rest-timer-text" id="rest-timer-text">0:00</span>
+        <span class="rest-timer-label">descanso</span>
+      </div>
+      <div class="rest-timer-btns">
+        <button type="button" class="btn-timer-adj" onclick="window.GymApp.ajustarDescanso(-15)">−15s</button>
+        <button type="button" class="btn-timer-skip" onclick="window.GymApp.pularDescanso()">Pular</button>
+        <button type="button" class="btn-timer-adj" onclick="window.GymApp.ajustarDescanso(15)">+15s</button>
+      </div>
     </div>
   </div>
 
   <!-- ============= SCRIPTS ============= -->
   <script src="js/firebase-config.js"></script>
+  <script src="js/utils.js"></script>
   <script src="js/storage-firebase.js"></script>
   <script src="js/exercises.js"></script>
   <script src="js/charts.js"></script>
   <script src="js/app.js"></script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js')
+          .then(reg => {
+            console.log('[GymTracker SW] Registrado:', reg.scope);
+            if (window.GymApp) window.GymApp.registrarAtualizacao(reg);
+          })
+          .catch(err => console.warn('[GymTracker SW] Erro:', err));
+
+        let recarregando = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (recarregando) return;
+          recarregando = true;
+          location.reload();
+        });
+      });
+    }
+  </script>
 </body>
 </html>
