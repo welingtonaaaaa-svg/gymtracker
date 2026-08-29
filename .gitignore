@@ -10,6 +10,11 @@ dist/
 _qr_temp.html
 cert.pem
 key.pem
+firebase-debug.log
+*.log
+
+# Projeto separado que mora nesta pasta (178 MB, nao faz parte do app)
+tiktok_narrativas/
 
 # Sistema
 .DS_Store
@@ -19,3 +24,4 @@ desktop.ini
 # IDE
 .vscode/
 .idea/
+.claude/
