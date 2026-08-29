@@ -1,0 +1,32 @@
+rules_version = '2';
+
+// GymTracker - Regras de segurança do Firestore
+// ---------------------------------------------
+// Versionar este arquivo é o ponto principal: sem ele, as regras vivem só no
+// console. Se o projeto tiver nascido em "modo de teste", elas EXPIRAM em 30
+// dias e toda escrita passa a falhar — em silêncio, do lado do app.
+//
+// Publicar:  firebase deploy --only firestore:rules
+// Testar:    Console do Firebase > Firestore > Regras > Playground
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Cada pessoa lê e escreve apenas o próprio documento.
+    match /users/{userId} {
+      allow read, write: if request.auth != null
+                         && request.auth.uid == userId;
+
+      // Histórico de treinos: um documento por treino.
+      match /workouts/{workoutId} {
+        allow read, write: if request.auth != null
+                           && request.auth.uid == userId;
+      }
+    }
+
+    // Nada mais é acessível.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
