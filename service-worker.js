@@ -1,126 +1,164 @@
 /**
  * SERVICE WORKER - GymTracker
- * Responsável por tornar o app offline-first (PWA).
  *
- * Estratégia:
- *  - Pré-cache: arquivos essenciais na instalação.
- *  - Cache-first com fallback de rede: na hora de servir.
- *  - Atualização: pula waiting e avisa clientes via mensagem.
+ * Estratégia por tipo de recurso:
+ *  - Navegação e código (HTML/JS/CSS): network-first com fallback no cache.
+ *    Cache-first fazia com que quem já tinha o app instalado nunca recebesse
+ *    correção nenhuma até alguém lembrar de trocar o CACHE_NAME na mão.
+ *  - Imagens e fontes: cache-first (não mudam e são pesadas — 29 MB de fotos).
+ *  - Firestore/Auth: nunca interceptado. O canal de escuta do Firestore usa GET
+ *    e responder do cache quebra a sincronização em silêncio.
  */
 
-const CACHE_NAME = 'gymtracker-v1.2.0';
+const VERSION = '2.1.0';
+const CACHE_APP = `gymtracker-app-v${VERSION}`;
+const CACHE_MIDIA = 'gymtracker-midia-v1';
+const MAX_MIDIA = 300;
 
-// Lista de arquivos que serão pré-cacheados na instalação do SW
 const PRECACHE_URLS = [
   './',
   './index.html',
   './css/style.css',
-  './js/app.js',
-  './js/storage.js',
-  './js/charts.js',
+  './js/firebase-config.js',
+  './js/utils.js',
+  './js/storage-firebase.js',
   './js/exercises.js',
+  './js/charts.js',
+  './js/app.js',
   './manifest.json',
+  './favicon.png',
+  './logo.svg',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png'
 ];
 
-// Evento: instalação - pré-cache dos arquivos essenciais
+// Domínios cuja resposta nunca deve sair do cache.
+const NUNCA_CACHEAR = [
+  'firestore.googleapis.com',
+  'identitytoolkit.googleapis.com',
+  'securetoken.googleapis.com',
+  'firebaseinstallations.googleapis.com',
+  'www.googleapis.com',
+  'youtube.com',
+  'www.youtube.com',
+  'ytimg.com',
+  'i.ytimg.com',
+  'google-analytics.com',
+  'firebase.googleapis.com'
+];
+
 self.addEventListener('install', (event) => {
-  console.log('[SW] Instalando Service Worker...');
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => {
-        console.log('[SW] Pré-cacheando arquivos essenciais');
-        // addAll falha se UM recurso falhar. Para tolerância, usamos add individual.
-        return Promise.allSettled(
-          PRECACHE_URLS.map((url) => cache.add(url).catch((err) => {
-            console.warn('[SW] Falha ao cachear:', url, err);
-          }))
-        );
-      })
+    caches.open(CACHE_APP)
+      .then((cache) => Promise.allSettled(
+        PRECACHE_URLS.map((url) => cache.add(url).catch((err) => {
+          console.warn('[SW] Falha ao cachear:', url, err);
+        }))
+      ))
       .then(() => self.skipWaiting())
   );
 });
 
-// Evento: ativação - limpa caches antigos
 self.addEventListener('activate', (event) => {
-  console.log('[SW] Ativando Service Worker...');
   event.waitUntil(
     caches.keys()
-      .then((cacheNames) => {
-        return Promise.all(
-          cacheNames
-            .filter((name) => name !== CACHE_NAME)
-            .map((name) => {
-              console.log('[SW] Removendo cache antigo:', name);
-              return caches.delete(name);
-            })
-        );
-      })
+      .then((nomes) => Promise.all(
+        nomes
+          .filter((n) => n !== CACHE_APP && n !== CACHE_MIDIA)
+          .map((n) => caches.delete(n))
+      ))
       .then(() => self.clients.claim())
   );
 });
 
-// Evento: fetch - estratégia cache-first com fallback
+function ehMidia(request) {
+  const d = request.destination;
+  return d === 'image' || d === 'font' || d === 'video' || d === 'audio';
+}
+
+function ehCodigo(request) {
+  const d = request.destination;
+  return request.mode === 'navigate' || d === 'document' || d === 'script' || d === 'style';
+}
+
+/** Mantém o cache de mídia sob controle: 29 MB de fotos crescem sem limite. */
+async function podarMidia() {
+  const cache = await caches.open(CACHE_MIDIA);
+  const chaves = await cache.keys();
+  if (chaves.length <= MAX_MIDIA) return;
+  for (let i = 0; i < chaves.length - MAX_MIDIA; i++) {
+    await cache.delete(chaves[i]);
+  }
+}
+
 self.addEventListener('fetch', (event) => {
-  // Ignora requisições que não são GET
-  if (event.request.method !== 'GET') return;
+  const { request } = event;
+  if (request.method !== 'GET') return;
 
-  // Ignora extensões do Chrome e outros esquemas não-http
-  const url = new URL(event.request.url);
+  let url;
+  try { url = new URL(request.url); } catch (e) { return; }
   if (!url.protocol.startsWith('http')) return;
+  if (NUNCA_CACHEAR.some((h) => url.hostname === h || url.hostname.endsWith('.' + h))) return;
 
-  // Para vídeos do YouTube, deixa a rede resolver (não cachear)
-  if (url.hostname.includes('youtube.com') || url.hostname.includes('ytimg.com') || url.hostname.includes('google.com')) {
-    return; // Sem intercept, navegador lida direto
+  // --- Código: rede primeiro, cache como rede de segurança ---
+  if (ehCodigo(request)) {
+    event.respondWith(
+      fetch(request)
+        .then((resp) => {
+          if (resp && resp.status === 200 && resp.type === 'basic') {
+            const copia = resp.clone();
+            caches.open(CACHE_APP).then((c) => c.put(request, copia));
+          }
+          return resp;
+        })
+        .catch(() =>
+          caches.match(request).then((r) =>
+            r || (request.mode === 'navigate' ? caches.match('./index.html') : undefined)
+          )
+        )
+    );
+    return;
   }
 
-  event.respondWith(
-    caches.match(event.request)
-      .then((cachedResponse) => {
-        if (cachedResponse) {
-          return cachedResponse; // Retorna do cache
-        }
-        // Não está no cache - busca na rede
-        return fetch(event.request)
-          .then((networkResponse) => {
-            // Cacheia a resposta para próxima vez (incluindo imagens)
-            if (networkResponse && networkResponse.status === 200) {
-              const responseClone = networkResponse.clone();
-              caches.open(CACHE_NAME).then((cache) => {
-                cache.put(event.request, responseClone);
-              });
+  // --- Mídia: cache primeiro ---
+  if (ehMidia(request)) {
+    event.respondWith(
+      caches.match(request).then((cacheada) => {
+        if (cacheada) return cacheada;
+        return fetch(request)
+          .then((resp) => {
+            if (resp && resp.status === 200) {
+              const copia = resp.clone();
+              caches.open(CACHE_MIDIA).then((c) => c.put(request, copia).then(podarMidia));
             }
-            return networkResponse;
+            return resp;
           })
           .catch(() => {
-            // Offline total - tenta uma página offline genérica
-            if (event.request.mode === 'navigate') {
-              return caches.match('./index.html');
-            }
-            // Para imagens, retorna um placeholder
-            if (event.request.destination === 'image') {
+            if (request.destination === 'image') {
               return new Response(
-                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#1a1f2e"/><text x="100" y="105" text-anchor="middle" fill="#5dffd1" font-size="14">Offline</text></svg>',
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#1a1f2e"/><text x="100" y="105" text-anchor="middle" fill="#5dffd1" font-size="14" font-family="sans-serif">Offline</text></svg>',
                 { headers: { 'Content-Type': 'image/svg+xml' } }
               );
             }
+            return Response.error();
           });
       })
+    );
+    return;
+  }
+
+  // --- Resto: rede com fallback no cache ---
+  event.respondWith(
+    fetch(request).catch(() => caches.match(request))
   );
 });
 
-// Evento: mensagem - permite que o app force atualização
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
-  }
-  // Pré-cache de URLs enviadas pelo app
-  if (event.data && event.data.type === 'PRECACHE_URLS' && event.data.urls) {
-    caches.open(CACHE_NAME).then((cache) => {
-      event.data.urls.forEach((url) => {
-        cache.add(url).catch(() => {});
-      });
+  if (!event.data) return;
+  if (event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data.type === 'PRECACHE_URLS' && Array.isArray(event.data.urls)) {
+    caches.open(CACHE_MIDIA).then((cache) => {
+      event.data.urls.forEach((url) => cache.add(url).catch(() => {}));
     });
   }
 });
